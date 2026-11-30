@@ -54,7 +54,7 @@ jobs:
             echo "::error::shellcheck is not installed, and actionlint would skip it and pass"
             exit 1
           }
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          go -C "${{ github.workspace }}/tools/actionlint" install github.com/rhysd/actionlint/cmd/actionlint
           "$(go env GOPATH)/bin/actionlint" -shellcheck="shellcheck -S error" .github/workflows/ci.yml
 
   vulnerabilities:
@@ -67,7 +67,7 @@ jobs:
           go-version-file: go.mod
       - name: Install govulncheck and the gate that judges it
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@latest
+          go -C "${{ github.workspace }}/tools/govulncheck" install golang.org/x/vuln/cmd/govulncheck
           # ⛔ THE JUDGE IS THE WORST PLACE FOR A STALE PIN. This read v0.84.1
           # while the module was at v0.125.0 -- forty-one minor versions of the
           # thing that decides what a vulnerability finding means. Renovate's
@@ -88,7 +88,7 @@ jobs:
           # `|| true` on the scan is answered by vulngate's config-and-SBOM
           # check rather than by anything here. A gate's own comment
           # overstating its reach is how the next reader stops looking.
-          go install github.com/go-fleettools/fleettools/cmd/vulngate@v0.149.0
+          go -C "${{ github.workspace }}/tools/vulngate" install github.com/go-fleettools/fleettools/cmd/vulngate
       - name: Scan, and judge the findings rather than the exit status
         run: |
           # This module requires nothing, so the subject is the standard
@@ -608,7 +608,7 @@ jobs:
       # on this branch before it was pushed.
       - name: Install fuzzrun
         run: |
-          go install github.com/go-fleettools/fuzzrun@v0.7.1
+          go -C "${{ github.workspace }}/tools/fuzzrun" install github.com/go-fleettools/fuzzrun
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Fuzz every target of ./structured
         run: |
